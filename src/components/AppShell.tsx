@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, Mic2, Settings, Sparkles, CircleDot, MapPin, type LucideIcon } from "lucide-react";
+import { BookOpen, Home, Mic2, Settings, Sparkles, CircleDot, Library, MapPin, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon; mobile: boolean }[] = [
@@ -10,6 +10,7 @@ const ITEMS: { href: string; label: string; icon: LucideIcon; mobile: boolean }[
   { href: "/quran", label: "القرآن", icon: BookOpen, mobile: true },
   { href: "/reciters", label: "القرّاء", icon: Mic2, mobile: true },
   { href: "/mosques", label: "المساجد", icon: MapPin, mobile: true },
+  { href: "/library", label: "المكتبة", icon: Library, mobile: true },
   { href: "/azkar", label: "الأذكار", icon: Sparkles, mobile: true },
   { href: "/tasbih", label: "السبحة", icon: CircleDot, mobile: false },
   { href: "/settings", label: "الإعدادات", icon: Settings, mobile: true },
@@ -68,11 +69,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={it.href}
               href={it.href}
-              className={`flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-bold transition ${
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-bold transition ${
                 active ? "text-gold" : "text-cream/60"
               }`}
             >
-              <span className={`rounded-full px-4 py-1 transition ${active ? "bg-gold/15" : ""}`}>
+              <span className={`rounded-full px-2 py-1 transition ${active ? "bg-gold/15" : ""}`}>
                 <Icon size={21} />
               </span>
               {it.label}

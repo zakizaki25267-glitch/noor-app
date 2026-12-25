@@ -17,6 +17,7 @@ export default function Page() {
   const [list, setList] = useState<Mosque[]>([]);
   const [msg, setMsg] = useState("اضغط «القريبة مني» أو اختر ولاية.");
   const [busy, setBusy] = useState(false);
+  const [commune, setCommune] = useState("");
 
   const search = async (lat: number, lon: number, radius: number) => {
     const q = `[out:json][timeout:25];nwr(around:${radius},${lat},${lon})[amenity=place_of_worship][religion=muslim];out center 300;`;
@@ -55,12 +56,44 @@ export default function Page() {
       await search(latitude, longitude, 5000);
     }, "تعذّر البحث. تأكد من تشغيل GPS والإنترنت.");
 
+  const byCommune = () => {
+    const name = commune.trim();
+    if (!name) return;
+    void run(async () => {
+      const r = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dz&accept-language=ar&q=${encodeURIComponent(name)}`,
+        { headers: { "User-Agent": "noor-app" } },
+      );
+      const [place] = (await r.json()) as { lat: string; lon: string; display_name: string }[];
+      if (!place) {
+        setMsg("لم أجد هذه البلدية. تأكد من الاسم أو أضف اسم الولاية.");
+        return;
+      }
+      await search(Number(place.lat), Number(place.lon), 8000);
+      setMsg((m) => `${place.display_name} — ${m}`);
+    }, "تعذّر البحث. تأكد من الإنترنت وأعد المحاولة.");
+  };
+
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-extrabold text-gold-soft">المساجد</h1>
       <button className="btn btn-gold w-full" onClick={near} disabled={busy}>
         القريبة مني
       </button>
+      <div className="flex gap-2">
+        <input
+          className="input"
+          placeholder="اكتب اسم البلدية…"
+          value={commune}
+          onChange={(e) => setCommune(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") byCommune();
+          }}
+        />
+        <button className="btn btn-gold" onClick={byCommune} disabled={busy}>
+          بحث
+        </button>
+      </div>
       <select
         className="input"
         defaultValue=""
