@@ -9,13 +9,13 @@ export async function GET(req: NextRequest) {
   }
   try {
     const r = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ar`,
-      { next: { revalidate: 86400 } },
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=14&accept-language=ar`,
+      { headers: { "User-Agent": "noor-app" } },
     );
     if (!r.ok) return Response.json({ name: "" });
-    const j = await r.json();
-    const name = [j.city || j.locality, j.principalSubdivision].filter(Boolean).join("، ");
-    return Response.json({ name });
+    const a = ((await r.json()).address ?? {}) as Record<string, string>;
+    const commune = a.municipality || a.city || a.town || a.village || a.county || a.suburb;
+    return Response.json({ name: [commune, a.state].filter(Boolean).join("، ") });
   } catch {
     return Response.json({ name: "" });
   }

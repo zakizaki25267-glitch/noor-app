@@ -13,6 +13,7 @@ import {
 import { NOTIFY_KEYS, PRAYERS, PRAYER_NAME, type NotifyKey, type PrayerKey } from "@/lib/constants";
 import { load, save } from "@/lib/storage";
 import { chime, vibrate } from "@/lib/sound";
+import { scheduleNative } from "@/lib/native-alerts";
 import { addDays, parseHm, safeTz, todayInTz, ymdApi, ymdKey, zonedToDate, type Ymd } from "@/lib/time";
 import { useSettings, type AdhanSound } from "./SettingsProvider";
 
@@ -163,7 +164,7 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       const [y, m, d] = todayKey.split("-").map(Number);
       const base: Ymd = { y, m, d };
       const out: DayData[] = [];
-      for (const v of [base, addDays(base, 1)]) {
+      for (const v of [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(base, i))) {
         const day = await fetchDay(v, location.lat, location.lon, tz, method, school);
         if (day) out.push(day);
       }
@@ -270,6 +271,28 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
     }
     return out;
   }, [all, settings]);
+
+  // APK: hand the coming week to Android so alerts fire with the app closed
+  useEffect(() => {
+    if (!ready || events.length === 0) return;
+    void scheduleNative(
+      events
+        .filter((e) => e.start > Date.now())
+        .map((e) => ({
+          at: e.start,
+          adhan: e.kind === "adhan",
+          title:
+            e.kind === "adhan"
+              ? `حان الآن موعد أذان ${PRAYER_NAME[e.prayer]}`
+              : e.kind === "reminder"
+                ? `اقترب أذان ${PRAYER_NAME[e.prayer]}`
+                : e.extra === "morning"
+                  ? "أذكار الصباح"
+                  : "أذكار المساء",
+          body: location.name,
+        })),
+    );
+  }, [events, ready, location.name]);
 
   useEffect(() => {
     if (!ready || events.length === 0) return;

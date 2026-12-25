@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Crosshair, Loader2, MapPin, Search, X } from "lucide-react";
 import { HOLY_CITIES, WILAYAS, type Loc } from "@/lib/constants";
 import { safeTz } from "@/lib/time";
+import { getPosition } from "@/lib/geo";
 import { useSettings } from "./SettingsProvider";
 
 type Remote = { name: string; admin: string; country: string; lat: number; lon: number; tz: string };
@@ -54,38 +55,31 @@ export function LocationPicker({ open, onClose }: { open: boolean; onClose: () =
     onClose();
   };
 
-  const gps = () => {
-    if (!("geolocation" in navigator)) {
-      setMsg("المتصفح لا يدعم تحديد الموقع");
-      return;
-    }
+  const gps = async () => {
     setGpsBusy(true);
     setMsg("");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        let name = "موقعي الحالي";
-        try {
-          const r = await fetch(`/api/geo/reverse?lat=${latitude}&lon=${longitude}`);
-          const j = (await r.json()) as { name?: string };
-          if (j.name) name = j.name;
-        } catch {
-          /* offline */
-        }
-        setGpsBusy(false);
-        choose({
-          name,
-          lat: Number(latitude.toFixed(4)),
-          lon: Number(longitude.toFixed(4)),
-          tz: safeTz(Intl.DateTimeFormat().resolvedOptions().timeZone),
-        });
-      },
-      () => {
-        setGpsBusy(false);
-        setMsg("تعذّر تحديد الموقع. فعّل خدمة الموقع أو اختر مدينتك يدوياً.");
-      },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
-    );
+    try {
+      const { latitude, longitude } = (await getPosition()).coords;
+      let name = "موقعي الحالي";
+      try {
+        const r = await fetch(`/api/geo/reverse?lat=${latitude}&lon=${longitude}`);
+        const j = (await r.json()) as { name?: string };
+        if (j.name) name = j.name;
+      } catch {
+        /* offline */
+      }
+      choose({
+        name,
+        lat: Number(latitude.toFixed(4)),
+        lon: Number(longitude.toFixed(4)),
+        tz: safeTz(Intl.DateTimeFormat().resolvedOptions().timeZone),
+      });
+    } catch (e) {
+      const why = (e as { message?: string })?.message ?? "";
+      setMsg(`تعذّر تحديد الموقع. شغّل GPS واسمح للتطبيق بالموقع، ثم أعد المحاولة. ${why}`);
+    } finally {
+      setGpsBusy(false);
+    }
   };
 
   return (

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, Mic2, Settings, Sparkles, CircleDot, type LucideIcon } from "lucide-react";
+import { BookOpen, Home, Mic2, Settings, Sparkles, CircleDot, MapPin, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon; mobile: boolean }[] = [
   { href: "/", label: "الرئيسية", icon: Home, mobile: true },
   { href: "/quran", label: "القرآن", icon: BookOpen, mobile: true },
   { href: "/reciters", label: "القرّاء", icon: Mic2, mobile: true },
+  { href: "/mosques", label: "المساجد", icon: MapPin, mobile: true },
   { href: "/azkar", label: "الأذكار", icon: Sparkles, mobile: true },
   { href: "/tasbih", label: "السبحة", icon: CircleDot, mobile: false },
   { href: "/settings", label: "الإعدادات", icon: Settings, mobile: true },
