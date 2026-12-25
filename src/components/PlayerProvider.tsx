@@ -160,6 +160,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setDuration(0);
   }, []);
 
+  // APK: a foreground service keeps recitation alive in the background
+  useEffect(() => {
+    const bg = (window as unknown as { NoorBg?: { start: () => void; stop: () => void } }).NoorBg;
+    if (surah === null) bg?.stop();
+    else bg?.start();
+  }, [surah]);
+
   // Media Session (lock-screen / notification / TV remote controls)
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;

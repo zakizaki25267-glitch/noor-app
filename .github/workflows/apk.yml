@@ -23,6 +23,12 @@ jobs:
           F=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n<uses-feature android:name="android.software.leanback" android:required="false" />\n<uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n<uses-feature android:name="android.hardware.location.gps" android:required="false" />\n<application android:banner="@mipmap/ic_launcher"#' $F
           sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#&\n<category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' $F
+      - run: cp android-java/*.java android/app/src/main/java/com/noor/app/
+      - name: Background audio
+        run: |
+          F=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />\n<uses-permission android:name="android.permission.WAKE_LOCK" />\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n<application#' $F
+          sed -i 's#</application>#<service android:name=".AudioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n</application>#' $F
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
