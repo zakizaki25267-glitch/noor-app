@@ -1,4 +1,6 @@
 name: Build APK
+permissions:
+  contents: write
 on:
   push:
     branches: [main]
@@ -26,3 +28,9 @@ jobs:
         with:
           name: noor-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk noor.apk
+          gh release create "v${{ github.run_number }}" noor.apk --title "Noor v${{ github.run_number }}" --notes "APK" --latest
