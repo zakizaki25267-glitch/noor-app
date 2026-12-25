@@ -1,0 +1,6 @@
+{
+  "appId": "com.noor.app",
+  "appName": "نُور",
+  "webDir": "out",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
