@@ -280,7 +280,7 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
         .filter((e) => e.start > Date.now())
         .map((e) => ({
           at: e.start,
-          adhan: e.kind === "adhan",
+          adhan: e.kind === "adhan" && settings.adhanSound.startsWith("adhan"),
           title:
             e.kind === "adhan"
               ? `حان الآن موعد أذان ${PRAYER_NAME[e.prayer]}`
@@ -292,7 +292,7 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
           body: location.name,
         })),
     );
-  }, [events, ready, location.name]);
+  }, [events, ready, location.name, settings.adhanSound]);
 
   useEffect(() => {
     if (!ready || events.length === 0) return;
@@ -317,9 +317,14 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
         vibrate([400, 150, 400, 150, 400]);
         setAlert({ id: ev.id, kind: "adhan", title, body });
         void showNotification(title, body, ev.id, "/");
-        void playAdhanFile(settings.adhanSound).then((ok) => {
-          if (!ok) setAlert({ id: ev.id, kind: "adhan", title, body, blocked: true });
-        });
+        // In the APK the Android notification already plays the adhan, even while the app is open.
+        if (settings.adhanSound.startsWith("adhan") && localStorage.getItem("nur.native") === "1") {
+          window.dispatchEvent(new Event("nur:adhan-start"));
+        } else {
+          void playAdhanFile(settings.adhanSound).then((ok) => {
+            if (!ok) setAlert({ id: ev.id, kind: "adhan", title, body, blocked: true });
+          });
+        }
       } else {
         const morning = ev.extra === "morning";
         const title = morning ? "أذكار الصباح" : "أذكار المساء";

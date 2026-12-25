@@ -18,7 +18,9 @@ async function run(items: Item[]) {
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { LocalNotifications?: LN } } }).Capacitor;
   const ln = cap?.isNativePlatform?.() ? cap.Plugins?.LocalNotifications : undefined;
   if (!ln) return;
-  if ((await ln.requestPermissions()).display !== "granted") return;
+  const granted = (await ln.requestPermissions()).display === "granted";
+  localStorage.setItem("nur.native", granted ? "1" : "0");
+  if (!granted) return;
   // A channel's sound cannot change later, so the id depends on whether an adhan file exists.
   const hasAdhan = await fetch("/audio/adhan1.mp3")
     .then((r) => r.ok)

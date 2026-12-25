@@ -28,6 +28,17 @@ jobs:
           mkdir -p public/data
           curl -fsSL https://cdn.jsdelivr.net/gh/rn0x/hisn_almuslim_json@main/hisn_almuslim.json -o public/data/hisn.json || echo "::warning::hisn not bundled"
           curl -fsSL https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi.min.json -o public/data/nawawi.json || echo "::warning::nawawi not bundled"
+      - name: Adhan audio
+        run: |
+          mkdir -p public/audio
+          if [ ! -s public/audio/adhan1.mp3 ]; then
+            curl -fsSL https://cdn.aladhan.com/audio/adhans/a1.mp3 -o public/audio/adhan1.mp3 || curl -fsSL https://www.islamcan.com/audio/adhan/azan1.mp3 -o public/audio/adhan1.mp3
+          fi
+          if [ ! -s public/audio/adhan2.mp3 ]; then
+            curl -fsSL https://cdn.aladhan.com/audio/adhans/a4.mp3 -o public/audio/adhan2.mp3 || cp public/audio/adhan1.mp3 public/audio/adhan2.mp3
+          fi
+          test "$(stat -c %s public/audio/adhan1.mp3)" -gt 100000
+          ls -l public/audio
       - run: npx next build
       - run: npm install @capacitor/core@7 @capacitor/android@7 @capacitor/geolocation@7 @capacitor/local-notifications@7 && npm install -D @capacitor/cli@7
       - run: npx cap add android
