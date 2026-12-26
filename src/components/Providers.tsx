@@ -9,6 +9,7 @@ import { MiniPlayer } from "./MiniPlayer";
 import { AlertBanner } from "./AlertBanner";
 import { SwRegister } from "./SwRegister";
 import { Intro } from "./Intro";
+import { TvNav } from "./TvNav";
 import "@/lib/local-api";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -21,6 +22,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <AlertBanner />
           <SwRegister />
           <Intro />
+          <TvNav />
         </PlayerProvider>
       </PrayerProvider>
     </SettingsProvider>
