@@ -38,10 +38,28 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    public class Adhan {
+        @JavascriptInterface
+        public void schedule(String times) {
+            AdhanService.schedule(getApplicationContext(), times);
+        }
+
+        @JavascriptInterface
+        public void test() {
+            AdhanService.test(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            stopService(new Intent(MainActivity.this, AdhanService.class));
+        }
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getBridge().getWebView().addJavascriptInterface(new Bg(), "NoorBg");
+        getBridge().getWebView().addJavascriptInterface(new Adhan(), "NoorAdhan");
         if (isTv()) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         fullScreen();
     }

@@ -54,7 +54,7 @@ jobs:
           done
           sed -i "s#<application#$P<application android:banner=\"@mipmap/ic_launcher\"#" $F
           sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#&\n<category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' $F
-          sed -i 's#</application>#<service android:name=".AudioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n</application>#' $F
+          sed -i 's#</application>#<service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n<service android:name=".AudioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n</application>#' $F
       - name: Logo, code, adhan, version
         run: |
           R=android/app/src/main/res
